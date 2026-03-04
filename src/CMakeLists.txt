@@ -164,25 +164,38 @@ if(LIBRW_PLATFORM_GL3)
         )
     endif()
 
-    set(OpenGL_GL_PREFERENCE GLVND)
-    find_package(OpenGL)
-    if(TARGET OpenGL::OpenGL)
-        target_link_libraries(librw
-            PRIVATE
-                OpenGL::OpenGL
-        )
-    elseif(TARGET OpenGL::EGL)
-        target_link_libraries(librw
-            PRIVATE
-                OpenGL::EGL
-        )
-    elseif(TARGET OpenGL::GL)
-        target_link_libraries(librw
-            PRIVATE
-                OpenGL::GL
-        )
+    if(AURORAOS)
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(GLESv2 REQUIRED glesv2)
+        target_include_directories(librw 
+            PRIVATE ${GLESv2_INCLUDE_DIRS})
+        target_link_libraries(librw 
+            PRIVATE ${GLESv2_LIBRARIES})
+        target_link_directories(librw 
+            PRIVATE ${GLESv2_LIBRARY_DIRS})
+        target_compile_options(librw 
+            PRIVATE ${GLESv2_CFLAGS_OTHER})
     else()
-        message(FATAL_ERROR "find_package(OpenGL) failed.")
+        set(OpenGL_GL_PREFERENCE GLVND)
+        find_package(OpenGL)
+        if(TARGET OpenGL::OpenGL)
+            target_link_libraries(librw
+                PRIVATE
+                    OpenGL::OpenGL
+            )
+        elseif(TARGET OpenGL::EGL)
+            target_link_libraries(librw
+                PRIVATE
+                    OpenGL::EGL
+            )
+        elseif(TARGET OpenGL::GL)
+            target_link_libraries(librw
+                PRIVATE
+                    OpenGL::GL
+            )
+        else()
+            message(FATAL_ERROR "find_package(OpenGL) failed.")
+        endif()
     endif()
 elseif(LIBRW_PLATFORM_D3D9)
     target_link_libraries(librw
