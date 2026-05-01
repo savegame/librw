@@ -954,6 +954,14 @@ readNativeTexture(Stream *stream)
 		stream->read8(data, size);
 		raster->unlock(i);
 	}
+
+	// FIX: Generate mipmaps if we only stored level 0
+	if(numLevels == 1 && (format & Raster::MIPMAP)){
+		uint32 prev = bindTexture(natras->texid);
+		glGenerateMipmap(GL_TEXTURE_2D);
+		bindTexture(prev);
+	}
+
 	return tex;
 }
 
@@ -974,6 +982,9 @@ writeNativeTexture(Texture *tex, Stream *stream)
 
 	// Raster
 	int32 numLevels = natras->numLevels;
+	// FIX: On GLES we can't read back mip levels, so only write level 0
+	if(gl3Caps.gles && !natras->isCompressed)
+		numLevels = 1;
 	stream->writeI32(raster->format);
 	stream->writeI32(raster->width);
 	stream->writeI32(raster->height);
